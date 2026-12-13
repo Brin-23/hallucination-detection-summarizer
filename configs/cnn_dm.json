@@ -1,0 +1,19 @@
+{
+  "dataset_id": "abisee/cnn_dailymail",
+  "dataset_config": "3.0.0",
+  "llm_id": "Qwen/Qwen2.5-7B-Instruct",
+  "factcc_repo": "https://github.com/salesforce/factCC.git",
+  "factcc_checkpoint_url": "https://storage.googleapis.com/sfr-factcc-data-research/factcc-checkpoint.tar.gz",
+  "seed": 23075,
+  "dev_size": 50,
+  "smoke_size": 5,
+  "test_size": 1000,
+  "max_iterations": 6,
+  "max_source_tokens": 4096,
+  "max_new_tokens": 512,
+  "qa_min_words": 3,
+  "qa_max_count": 12,
+  "device_quantization": "4bit-nf4",
+  "do_sample": false,
+  "factcc_threshold": 0.5
+}
