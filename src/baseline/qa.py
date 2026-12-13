@@ -7,9 +7,29 @@ _ROUGE = rouge_scorer.RougeScorer(["rouge1"], use_stemmer=True)
 
 def parse_json_list(text: str):
     match = re.search(r"\[.*\]", text, flags=re.S)
-    if not match:
-        raise ValueError(f"Model did not return a JSON list: {text[:300]}")
-    value = json.loads(match.group())
+    if match:
+        value = json.loads(match.group())
+    else:
+        # Long model responses can be cut at max_new_tokens. Keep fully formed
+        # array entries and discard only the incomplete trailing item.
+        start = text.find("[")
+        if start < 0:
+            raise ValueError(f"Model did not return a JSON list: {text[:300]}")
+        decoder = json.JSONDecoder()
+        value, cursor = [], start + 1
+        while cursor < len(text):
+            while cursor < len(text) and (text[cursor].isspace() or text[cursor] == ","):
+                cursor += 1
+            if cursor >= len(text) or text[cursor] == "]":
+                break
+            try:
+                item, end = decoder.raw_decode(text, cursor)
+            except json.JSONDecodeError:
+                break
+            value.append(item)
+            cursor = end
+        if not value:
+            raise ValueError(f"Model returned no complete JSON list entries: {text[:300]}")
     if not isinstance(value, list):
         raise ValueError("Expected a JSON list")
     return value
