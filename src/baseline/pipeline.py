@@ -17,6 +17,8 @@ def run_example(row, llm, factcc, output_dir: Path, max_iterations=6, max_qas=12
         checks = []
         for qa in ranked:
             answer = llm.generate(f"Answer the question using only the summary. If absent, answer NOT STATED.\nSUMMARY:\n{summary}\n\nQUESTION: {qa['question']}")
+            # Preserve paper's QA comparison: source answer is premise, summary answer is claim.
+            # FactCC.score returns P(CORRECT).
             score = factcc.score(qa["answer"], answer)
             checks.append({**qa, "summary_answer": answer, "factcc_score": score,
                            "flagged": score < 0.5})
