@@ -37,7 +37,17 @@ def run_qwen_onepass(rows, llm, output_dir: Path):
 def run_seq2seq_baseline(rows, model_id: str, output_dir: Path, max_new_tokens=160):
     """Run BART/PEGASUS one at a time to fit a free Colab T4 memory budget."""
     output_dir.mkdir(parents=True, exist_ok=True)
-    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    paths = [output_dir / f"{row['id']}.json" for row in rows]
+    # Resume completed generations without allocating model/GPU memory again.
+    if all(path.exists() for path in paths):
+        results = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+        print(f"Loaded {len(results)} cached rows for {model_id}")
+        return results
+    # Pegasus fast-tokenizer conversion currently trips over some Colab protobuf
+    # runtime/gencode combinations. The native SentencePiece tokenizer avoids it.
+    tokenizer = AutoTokenizer.from_pretrained(
+        model_id, use_fast=not model_id.startswith("google/pegasus")
+    )
     model = AutoModelForSeq2SeqLM.from_pretrained(
         model_id, torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32
     ).to("cuda" if torch.cuda.is_available() else "cpu").eval()

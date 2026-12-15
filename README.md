@@ -38,6 +38,8 @@ No API key or paid inference service is used. The notebook downloads public weig
 
 The Colab notebook generates one-pass Qwen, Qwen with the reproduced framework, BART (`facebook/bart-large-cnn`), and PEGASUS (`google/pegasus-cnn_dailymail`) on the same saved row IDs. It saves resumable per-example summaries and an aggregate `matched_metrics.json` under the run output directory. Metrics include ROUGE-1/2/L, BERTScore F1, mean FactCC `CORRECT` probability for source/summary, and a documented BARTScore variant computed as mean target-token log probability conditioned on the source using `facebook/bart-large-cnn`. This BARTScore implementation is not asserted to be numerically identical to every published BARTScore setup.
 
+PEGASUS uses its native slow SentencePiece tokenizer to avoid protobuf generated-code/runtime mismatches found in some Colab images. Completed per-row baseline files are reused without reloading model weights, so the comparison cell can resume after an interruption.
+
 For the planned study, run the five-example smoke set first, then `dev50` for configuration selection, and finally the independent `test1000` after settings are frozen. Compare paired per-example outputs on the same IDs; do not tune against the test set.
 
 The baseline is kept in its own package so a later proposed method can be added alongside it without changing this pipeline.
