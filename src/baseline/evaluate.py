@@ -9,5 +9,5 @@ def rouge_metrics(predictions, references):
 
 def bertscore_metrics(predictions, references, lang="en"):
     from bert_score import score
-    _, _, f1 = score(predictions, references, lang=lang, verbose=False)
+    _, _, f1 = score(predictions, references, lang=lang, verbose=False, batch_size=8)
     return {"bertscore_f1": float(f1.mean())}
